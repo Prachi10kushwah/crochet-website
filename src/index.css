@@ -5,3 +5,16 @@
 html {
   scroll-behavior: smooth;
 }
+
+body {
+  font-family: "Poppins", system-ui, sans-serif;
+  background-color: #fdece2;
+  color: #11231e;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}

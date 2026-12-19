@@ -1,153 +1,175 @@
 import React, { useState } from "react";
-import { Rose, ShoppingBag, Heart, Menu, X, User } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { useStore } from "../context/StoreContext";
+import logo from "../assets/logo.png";
 
-const Navbar = ({
-  cartCount,
-  wishlistCount,
-  onOpenCart,
-  onOpenWishlist,
-  onOpenAuth,
-  user,
-  onLogout,
-}) => {
+const Navbar = () => {
+  const { cartCount, wishlist, user, setIsCartDrawerOpen } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const navigate = useNavigate();
 
-  const navLinks = [
-    { label: "Home", href: "#home" },
-    { label: "Shop", href: "#shop" },
-    { label: "Learn", href: "#learn" },
-    { label: "Sell", href: "#sell" },
+  const navItems = [
+    { label: "Home", to: "/" },
+    { label: "Shop", to: "/shop" },
+    { label: "Learn", to: "/learn" },
+    { label: "About Us", to: "/about" },
   ];
 
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (!searchText.trim()) return;
+    navigate(`/shop?q=${encodeURIComponent(searchText.trim())}`);
+    setSearchOpen(false);
+    setMobileOpen(false);
+  };
+
   return (
-    <nav className="sticky top-0 z-40 w-full border-b border-[#eadfd5] bg-[#fffaf5]/95 backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4 lg:px-12">
-        {/* ---------------- Logo ----------------- */}
-        <a href="#home" className="flex items-center gap-2">
-          <Rose size={28} strokeWidth={1.8} className="text-[#c47f87]" />
-          <span className="text-2xl font-semibold tracking-wide text-[#5c4638]">
-            YarnBloom
-          </span>
-        </a>
+    <header className="sticky top-0 z-40 border-b border-[#E8CFC0] bg-[#FDECE2]/95 backdrop-blur-md">
+      {/* Top Announcement Strip */}
+      <div className="bg-[#e6de86] px-4 py-2 text-center text-xs tracking-wide text-[#0e0e0e] sm:text-sm">
+        Free shipping on handmade crochet orders above ₹999 • Shop & Learn with YarnBloom
+      </div>
 
-        {/* --------------- Navigation Links ------------ */}
-        <div className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-base font-medium text-[#5c4638] transition hover:text-[#c47f87]"
+      <div className="flex h-16 w-full items-center justify-between px-5 sm:h-20 sm:px-8 lg:px-12">
+        {/* Brand Logo */}
+        <Link to="/" className="flex h-full items-center">
+          <img
+            src={logo}
+            alt="YarnBloom"
+            className="h-24 w-auto origin-left scale-110 object-contain sm:h-28"
+          />
+        </Link>
+
+        {/* Desktop Nav Links */}
+        <nav className="hidden items-center gap-9 md:flex">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/"}
+              className={({ isActive }) =>
+                `text-base font-medium transition ${
+                  isActive
+                    ? "border-b-2 border-[#11231e] pb-0.5 text-[#11231e]"
+                    : "text-[#5C6B66] hover:text-[#11231e]"
+                }`
+              }
             >
-              {link.label}
-            </a>
+              {item.label}
+            </NavLink>
           ))}
-        </div>
+        </nav>
 
-        {/* ------------------- Actions ---------------------- */}
+        {/* Right Icons */}
         <div className="flex items-center gap-3 sm:gap-4">
           <button
-            onClick={onOpenWishlist}
-            className="relative rounded-full p-2 text-[#5c4638] transition hover:bg-[#f4e5df] hover:text-[#c47f87]"
-            aria-label="Wishlist"
+            onClick={() => setSearchOpen((prev) => !prev)}
+            className="rounded-full p-2.5 text-[#11231e] transition hover:bg-[#F5DFD2]"
+            aria-label="Search"
           >
-            <Heart size={21} strokeWidth={1.8} />
-            {wishlistCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#c47f87] px-1 text-[10px] font-semibold text-white">
-                {wishlistCount}
-              </span>
-            )}
+            <Search size={22} />
           </button>
 
-          <button
-            onClick={onOpenCart}
-            className="relative rounded-full p-2 text-[#5c4638] transition hover:bg-[#f4e5df] hover:text-[#c47f87]"
-            aria-label="Shopping bag"
+          <Link
+            to="/account?tab=wishlist"
+            className="relative rounded-full p-2.5 text-[#11231e] transition hover:bg-[#F5DFD2]"
+            aria-label="Wishlist"
           >
-            <ShoppingBag size={21} strokeWidth={1.8} />
+            <Heart size={22} />
+            {wishlist.length > 0 && (
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#6F4E37] px-1 text-[10px] font-semibold text-white">
+                {wishlist.length}
+              </span>
+            )}
+          </Link>
+
+          <button
+            onClick={() => setIsCartDrawerOpen(true)}
+            className="relative rounded-full p-2.5 text-[#11231e] transition hover:bg-[#F5DFD2]"
+            aria-label="Cart"
+          >
+            <ShoppingBag size={22} />
             {cartCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#5c4638] px-1 text-[10px] font-semibold text-white">
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#11231e] px-1 text-[10px] font-semibold text-[#FDECE2]">
                 {cartCount}
               </span>
             )}
           </button>
 
-          {user ? (
-            <div className="hidden items-center gap-2 sm:flex">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#eadfd5] bg-[#f4e5df]/70 px-3.5 py-1.5 text-sm font-medium text-[#5c4638]">
-                <User size={15} />
-                {user.name}
-              </span>
-              <button
-                onClick={onLogout}
-                className="text-xs font-medium text-[#806b5d] underline-offset-2 hover:text-[#c47f87] hover:underline"
-              >
-                Logout
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={onOpenAuth}
-              className="hidden rounded-full bg-[#c47f87] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#b56f77] sm:inline-flex"
-            >
-              Login
-            </button>
-          )}
+          <Link
+            to="/account"
+            className="inline-flex items-center gap-2 rounded-full border border-[#11231e]/20 bg-[#FFF8F3] px-4 py-2 text-sm font-medium text-[#11231e] transition hover:border-[#11231e]"
+            aria-label="User Account"
+          >
+            <User size={18} />
+            <span className="hidden sm:inline">
+              {user ? user.name.split(" ")[0] : "Account"}
+            </span>
+          </Link>
 
-          {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-lg p-1.5 text-[#5c4638] hover:bg-[#f4e5df] md:hidden"
-            aria-label="Toggle menu"
+            className="rounded-lg p-1.5 text-[#11231e] hover:bg-[#F5DFD2] md:hidden"
+            aria-label="Toggle Menu"
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown */}
+      {/* Expandable Search Bar */}
+      {searchOpen && (
+        <div className="border-t border-[#E8CFC0] bg-[#FFF8F3] px-5 py-3">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="mx-auto flex max-w-2xl items-center gap-2"
+          >
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search crochet flowers, tote bags, plushies..."
+              autoFocus
+              className="w-full rounded-full border border-[#E8CFC0] bg-white px-4 py-2 text-sm text-[#11231e] focus:border-[#11231e] focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-full bg-[#11231e] px-5 py-2 text-sm font-medium text-[#FDECE2] hover:bg-[#2A3F38]"
+            >
+              Search
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="border-t border-[#eadfd5] bg-[#fffaf5] px-6 py-4 md:hidden">
-          <div className="flex flex-col gap-3">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
+        <div className="border-t border-[#E8CFC0] bg-[#FFF8F3] px-5 py-4 md:hidden">
+          <div className="flex flex-col gap-2">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-2 py-1.5 text-base font-medium text-[#5c4638] hover:bg-[#f4e5df]"
+                className={({ isActive }) =>
+                  `rounded-xl px-3 py-2 text-sm font-medium ${
+                    isActive
+                      ? "bg-[#11231e] text-[#FDECE2]"
+                      : "text-[#11231e] hover:bg-[#F5DFD2]"
+                  }`
+                }
               >
-                {link.label}
-              </a>
+                {item.label}
+              </NavLink>
             ))}
-            {user ? (
-              <div className="mt-2 flex items-center justify-between border-t border-[#eadfd5] pt-3">
-                <span className="text-sm font-medium text-[#5c4638]">
-                  Hi, {user.name}
-                </span>
-                <button
-                  onClick={() => {
-                    onLogout();
-                    setMobileOpen(false);
-                  }}
-                  className="text-sm font-medium text-[#c47f87]"
-                >
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => {
-                  onOpenAuth();
-                  setMobileOpen(false);
-                }}
-                className="mt-2 w-full rounded-full bg-[#c47f87] px-5 py-2.5 text-sm font-medium text-white"
-              >
-                Login / Sign Up
-              </button>
-            )}
           </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 };
 
