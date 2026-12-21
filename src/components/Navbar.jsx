@@ -14,6 +14,7 @@ const Navbar = () => {
   const navItems = [
     { label: "Home", to: "/" },
     { label: "Shop", to: "/shop" },
+    { label: "Custom Order", to: "/custom-order" },
     { label: "Learn", to: "/learn" },
     { label: "About Us", to: "/about" },
   ];

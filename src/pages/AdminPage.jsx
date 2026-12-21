@@ -7,6 +7,7 @@ import {
   PlusCircle,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -15,6 +16,152 @@ import { useStore } from "../context/StoreContext";
 import ImageWithFallback from "../components/ImageWithFallback";
 
 const ORDER_STATUSES = ["Confirmed", "Crafting", "Shipped", "Delivered"];
+const REQUEST_STATUSES = [
+  "Pending Quote",
+  "Awaiting Customer Approval",
+  "Revision Requested",
+  "Customer Approved",
+  "In Progress",
+  "Completed",
+  "Ready to Ship",
+  "Shipped",
+  "Delivered",
+];
+
+const AdminCustomRequestCard = ({ req, onUpdate }) => {
+  const [quoteInput, setQuoteInput] = useState(req.quotedPrice || "");
+  const [replyInput, setReplyInput] = useState(req.adminReply || "");
+
+  const handleSendQuote = (e) => {
+    e.preventDefault();
+    if (!String(quoteInput).trim()) return;
+    onUpdate(
+      req.id,
+      {
+        quotedPrice: String(quoteInput).trim(),
+        adminReply: replyInput.trim(),
+        status: "Awaiting Customer Approval",
+        customerConfirmed: false,
+      },
+      `Quote ₹${String(quoteInput).trim()} sent to customer for confirmation`
+    );
+  };
+
+  const canStartWork =
+    req.customerConfirmed ||
+    req.status === "Customer Approved" ||
+    req.status === "In Progress" ||
+    req.status === "Completed" ||
+    req.status === "Ready to Ship" ||
+    req.status === "Shipped" ||
+    req.status === "Delivered";
+
+  return (
+    <div className="rounded-3xl border border-[#E8CFC0] bg-[#FFF8F3] p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E8CFC0] pb-4">
+        <div className="flex gap-4">
+          {req.referenceImage && (
+            <img
+              src={req.referenceImage}
+              alt="Reference"
+              className="h-20 w-20 shrink-0 rounded-2xl border border-[#E8CFC0] object-cover"
+            />
+          )}
+          <div>
+            <p className="text-xs font-semibold text-[#6F4E37]">
+              {req.id} • {req.date}
+            </p>
+            <h3 className="font-serif text-2xl font-bold text-[#11231e]">
+              {req.itemType}
+            </h3>
+            <p className="text-xs text-[#5C6B66]">
+              By <strong className="text-[#11231e]">{req.customerName}</strong>{" "}
+              ({req.contact})
+            </p>
+            <p className="mt-1 text-xs text-[#5C6B66]">
+              Colors: {req.colors} • Size: {req.size} • Budget: {req.budget}
+              {req.neededBy ? ` • Needed by: ${req.neededBy}` : ""}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-end gap-1.5">
+          <select
+            value={req.status}
+            onChange={(e) => onUpdate(req.id, { status: e.target.value })}
+            className="rounded-full border border-[#11231e] bg-white px-4 py-1.5 text-xs font-semibold text-[#11231e]"
+          >
+            {REQUEST_STATUSES.map((st) => {
+              const locked =
+                (st === "In Progress" ||
+                  st === "Completed" ||
+                  st === "Ready to Ship" ||
+                  st === "Shipped" ||
+                  st === "Delivered") &&
+                !canStartWork;
+              return (
+                <option key={st} value={st} disabled={locked}>
+                  {st}
+                  {locked ? " (Needs Customer OK)" : ""}
+                </option>
+              );
+            })}
+          </select>
+          {!canStartWork && req.status === "Awaiting Customer Approval" && (
+            <span className="text-[11px] font-medium text-[#6F4E37]">
+              Waiting for customer confirmation
+            </span>
+          )}
+        </div>
+      </div>
+
+      <p className="mt-3 text-sm text-[#11231e]">{req.description}</p>
+
+      {req.shippingDetails && (
+        <div className="mt-3 rounded-2xl border border-[#E8CFC0] bg-[#FDECE2]/50 p-3.5 text-xs">
+          <p className="font-semibold uppercase tracking-wider text-[#6F4E37]">
+            Customer Shipping Address
+          </p>
+          <p className="mt-1 font-medium text-[#11231e]">
+            {req.shippingDetails.fullName} • {req.shippingDetails.phone}
+          </p>
+          <p className="text-[#5C6B66]">
+            {req.shippingDetails.address}, {req.shippingDetails.city} -{" "}
+            {req.shippingDetails.pincode}
+          </p>
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSendQuote}
+        className="mt-4 grid gap-3 sm:grid-cols-12"
+      >
+        <input
+          type="number"
+          min="1"
+          required
+          value={quoteInput}
+          onChange={(e) => setQuoteInput(e.target.value)}
+          placeholder="Quoted Price (₹) *"
+          className="rounded-xl border border-[#E8CFC0] bg-white px-3.5 py-2 text-xs focus:border-[#11231e] focus:outline-none sm:col-span-3"
+        />
+        <input
+          type="text"
+          value={replyInput}
+          onChange={(e) => setReplyInput(e.target.value)}
+          placeholder="Studio note / crafting timeline for buyer..."
+          className="rounded-xl border border-[#E8CFC0] bg-white px-3.5 py-2 text-xs focus:border-[#11231e] focus:outline-none sm:col-span-6"
+        />
+        <button
+          type="submit"
+          className="rounded-full bg-[#11231e] px-4 py-2 text-xs font-semibold text-[#FDECE2] transition hover:bg-[#2A3F38] sm:col-span-3"
+        >
+          {req.quotedPrice ? "Update & Ask Customer" : "Send Quote"}
+        </button>
+      </form>
+    </div>
+  );
+};
 
 const AdminPage = () => {
   const {
@@ -26,6 +173,8 @@ const AdminPage = () => {
     deleteProduct,
     orders,
     updateOrderStatus,
+    customRequests,
+    updateCustomRequest,
     tutorials,
     addTutorial,
     deleteTutorial,
@@ -354,6 +503,16 @@ const AdminPage = () => {
             }`}
           >
             <BookOpen size={15} /> Manage Tutorials
+          </button>
+          <button
+            onClick={() => setActiveTab("custom")}
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition ${
+              activeTab === "custom"
+                ? "bg-[#11231e] text-[#FDECE2]"
+                : "border border-[#E8CFC0] bg-[#FFF8F3] text-[#11231e]"
+            }`}
+          >
+            <Sparkles size={15} /> Custom Requests ({customRequests.length})
           </button>
         </div>
 
@@ -735,6 +894,30 @@ const AdminPage = () => {
                 ))}
               </div>
             </div>
+          </div>
+        )}
+        {/* Tab 4: Custom Requests */}
+        {activeTab === "custom" && (
+          <div className="mt-8 space-y-4">
+            {customRequests.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-[#E8CFC0] bg-[#FFF8F3] p-12 text-center">
+                <p className="font-serif text-2xl font-semibold text-[#11231e]">
+                  No custom crochet requests yet
+                </p>
+                <p className="mt-1 text-sm text-[#5C6B66]">
+                  Requests submitted from the Custom Order Builder will appear
+                  here.
+                </p>
+              </div>
+            ) : (
+              customRequests.map((req) => (
+                <AdminCustomRequestCard
+                  key={req.id}
+                  req={req}
+                  onUpdate={updateCustomRequest}
+                />
+              ))
+            )}
           </div>
         )}
       </div>

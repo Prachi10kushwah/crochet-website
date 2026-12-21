@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { CATEGORIES } from "../data/crochetData";
 import { useStore } from "../context/StoreContext";
 import ProductCard from "../components/ProductCard";
@@ -67,17 +67,25 @@ const ShopPage = () => {
     <div className="min-h-screen bg-[#FDECE2] py-12">
       <div className="w-full px-5 sm:px-8 lg:px-12">
         {/* Header */}
-        <div className="border-b border-[#E8CFC0] pb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6F4E37]">
-            YarnBloom Marketplace
-          </p>
-          <h1 className="mt-1 font-serif text-4xl font-bold text-[#11231e] sm:text-5xl">
-            Shop Handmade Crochet
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#5C6B66]">
-            Browse unique, small-batch crochet pieces made by independent
-            creators across India.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E8CFC0] pb-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6F4E37]">
+              YarnBloom Marketplace
+            </p>
+            <h1 className="mt-1 font-serif text-4xl font-bold text-[#11231e] sm:text-5xl">
+              Shop Handmade Crochet
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#5C6B66]">
+              Browse unique, small-batch crochet pieces made by independent
+              creators across India.
+            </p>
+          </div>
+          <Link
+            to="/custom-order"
+            className="inline-flex items-center gap-2 rounded-full bg-[#11231e] px-5 py-2.5 text-xs font-semibold text-[#FDECE2] transition hover:bg-[#2A3F38]"
+          >
+            <Sparkles size={14} /> Request Custom Design
+          </Link>
         </div>
 
         {/* Filters Bar */}

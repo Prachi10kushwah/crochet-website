@@ -25,6 +25,9 @@ export const StoreProvider = ({ children }) => {
     readLS("yb_saved_tutorials_v2", [])
   );
   const [orders, setOrders] = useState(() => readLS("yb_orders_v2", []));
+  const [customRequests, setCustomRequests] = useState(() =>
+    readLS("yb_custom_requests_v1", [])
+  );
   const [user, setUser] = useState(() => readLS("yb_user_v2", null));
   const [registeredUsers, setRegisteredUsers] = useState(() =>
     readLS("yb_registered_users_v1", [])
@@ -61,6 +64,13 @@ export const StoreProvider = ({ children }) => {
   useEffect(() => {
     localStorage.setItem("yb_orders_v2", JSON.stringify(orders));
   }, [orders]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "yb_custom_requests_v1",
+      JSON.stringify(customRequests)
+    );
+  }, [customRequests]);
 
   useEffect(() => {
     localStorage.setItem("yb_user_v2", JSON.stringify(user));
@@ -274,6 +284,32 @@ export const StoreProvider = ({ children }) => {
     showToast(`Order ${orderId} marked as ${status}`);
   };
 
+  const submitCustomRequest = (requestData) => {
+    const newReq = {
+      id: `REQ-${Math.floor(10000 + Math.random() * 90000)}`,
+      date: new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      status: "Pending Quote",
+      quotedPrice: "",
+      adminReply: "",
+      customerConfirmed: false,
+      ...requestData,
+    };
+    setCustomRequests((prev) => [newReq, ...prev]);
+    showToast(`Custom request ${newReq.id} submitted!`);
+    return newReq;
+  };
+
+  const updateCustomRequest = (reqId, updates, toastMsg) => {
+    setCustomRequests((prev) =>
+      prev.map((r) => (r.id === reqId ? { ...r, ...updates } : r))
+    );
+    showToast(toastMsg || `Updated request ${reqId}`);
+  };
+
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
@@ -286,6 +322,7 @@ export const StoreProvider = ({ children }) => {
         wishlist,
         savedTutorials,
         orders,
+        customRequests,
         user,
         setUser,
         signupUser,
@@ -307,6 +344,8 @@ export const StoreProvider = ({ children }) => {
         toggleSaveTutorial,
         placeOrder,
         updateOrderStatus,
+        submitCustomRequest,
+        updateCustomRequest,
         showToast,
         toast,
       }}

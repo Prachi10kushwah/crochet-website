@@ -81,6 +81,11 @@ const Footer = () => {
               </Link>
             </li>
             <li>
+              <Link to="/custom-order" className="hover:text-[#D99B82]">
+                Custom Order Builder
+              </Link>
+            </li>
+            <li>
               <Link to="/learn" className="hover:text-[#D99B82]">
                 Learn Crochet
               </Link>
