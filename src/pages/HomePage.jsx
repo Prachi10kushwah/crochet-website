@@ -19,6 +19,23 @@ const HomePage = () => {
   const featuredProducts = products.filter((p) => p.featured).slice(0, 4);
   const featuredTutorials = tutorials.slice(0, 3);
 
+  const productReviews = products.flatMap((p) =>
+    (p.reviews || []).map((rev) => ({
+      id: `${p.id}-${rev.id}`,
+      name: rev.author,
+      role: `Verified Buyer • ${p.name}`,
+      rating: rev.rating,
+      text: rev.comment,
+      isNew: rev.date === "Just now",
+    }))
+  );
+
+  const displayedReviews = [
+    ...productReviews.filter((r) => r.isNew),
+    ...CUSTOMER_REVIEWS,
+    ...productReviews.filter((r) => !r.isNew),
+  ].slice(0, 3);
+
   return (
     <div className="bg-[#FDECE2]">
       {/* 1. Hero Section */}
@@ -198,7 +215,7 @@ const HomePage = () => {
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {CUSTOMER_REVIEWS.map((review) => (
+            {displayedReviews.map((review) => (
               <div
                 key={review.id}
                 className="rounded-2xl border border-[#E8CFC0] bg-[#FFF8F3] p-6"

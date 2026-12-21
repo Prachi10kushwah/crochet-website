@@ -17,7 +17,8 @@ import ImageWithFallback from "../components/ImageWithFallback";
 const ProductDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { products, wishlist, toggleWishlist, addToCart } = useStore();
+  const { products, wishlist, toggleWishlist, addToCart, user, addProductReview } =
+    useStore();
 
   const product = products.find((p) => p.id === id);
 
@@ -27,6 +28,8 @@ const ProductDetailsPage = () => {
   );
   const [customNote, setCustomNote] = useState("");
   const [qty, setQty] = useState(1);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
 
   if (!product) {
     return (
@@ -58,6 +61,17 @@ const ProductDetailsPage = () => {
   const handleBuyNow = () => {
     addToCart(product, { qty, selectedColor, customNote });
     navigate("/cart");
+  };
+
+  const handleReviewSubmit = (e) => {
+    e.preventDefault();
+    if (!reviewComment.trim()) return;
+    addProductReview(product.id, {
+      rating: reviewRating,
+      comment: reviewComment,
+    });
+    setReviewComment("");
+    setReviewRating(5);
   };
 
   return (
@@ -247,36 +261,136 @@ const ProductDetailsPage = () => {
 
         {/* Customer Reviews */}
         <div className="mt-16 border-t border-[#E8CFC0] pt-12">
-          <h2 className="font-serif text-3xl font-bold text-[#11231e]">
-            Customer Reviews
-          </h2>
-          {product.reviews?.length > 0 ? (
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {product.reviews.map((rev) => (
-                <div
-                  key={rev.id}
-                  className="rounded-2xl border border-[#E8CFC0] bg-[#FFF8F3] p-5"
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="font-serif text-3xl font-bold text-[#11231e]">
+              Customer Reviews ({product.reviewsCount || product.reviews?.length || 0})
+            </h2>
+          </div>
+
+          <div className="mt-6 grid gap-8 lg:grid-cols-12">
+            {/* Write a Review Form */}
+            <div className="lg:col-span-5">
+              {user ? (
+                <form
+                  onSubmit={handleReviewSubmit}
+                  className="rounded-2xl border border-[#E8CFC0] bg-[#FFF8F3] p-6"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#11231e]">
-                      {rev.author}
-                    </span>
-                    <span className="text-xs text-[#5C6B66]">{rev.date}</span>
+                  <h3 className="font-serif text-2xl font-bold text-[#11231e]">
+                    Write a Review
+                  </h3>
+                  <p className="mt-1 text-xs text-[#5C6B66]">
+                    Posting as <strong className="text-[#11231e]">{user.name}</strong>
+                  </p>
+
+                  <div className="mt-4">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#11231e]">
+                      Your Rating
+                    </label>
+                    <div className="mt-2 flex items-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setReviewRating(star)}
+                          aria-label={`Rate ${star} stars`}
+                          className="p-0.5 transition hover:scale-110"
+                        >
+                          <Star
+                            size={22}
+                            className={
+                              star <= reviewRating
+                                ? "fill-[#D99B82] text-[#D99B82]"
+                                : "text-[#E8CFC0]"
+                            }
+                          />
+                        </button>
+                      ))}
+                      <span className="ml-2 text-xs font-medium text-[#5C6B66]">
+                        {reviewRating} / 5
+                      </span>
+                    </div>
                   </div>
-                  <div className="mt-1 flex gap-1 text-[#D99B82]">
-                    {Array.from({ length: rev.rating }).map((_, idx) => (
-                      <Star key={idx} size={13} className="fill-[#D99B82]" />
-                    ))}
+
+                  <div className="mt-4">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#11231e]">
+                      Your Review *
+                    </label>
+                    <textarea
+                      rows={3}
+                      required
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="Share how you liked the yarn quality, stitching, or packaging..."
+                      className="mt-2 w-full rounded-xl border border-[#E8CFC0] bg-white px-4 py-2.5 text-sm text-[#11231e] focus:border-[#11231e] focus:outline-none"
+                    />
                   </div>
-                  <p className="mt-2.5 text-sm text-[#5C6B66]">{rev.comment}</p>
+
+                  <button
+                    type="submit"
+                    className="mt-4 w-full rounded-full bg-[#11231e] py-2.5 text-sm font-semibold text-[#FDECE2] transition hover:bg-[#2A3F38]"
+                  >
+                    Submit Review
+                  </button>
+                </form>
+              ) : (
+                <div className="rounded-2xl border border-[#E8CFC0] bg-[#FFF8F3] p-6">
+                  <h3 className="font-serif text-2xl font-bold text-[#11231e]">
+                    Bought this piece?
+                  </h3>
+                  <p className="mt-1.5 text-sm text-[#5C6B66]">
+                    Please log in to share your rating and review with the
+                    YarnBloom community.
+                  </p>
+                  <Link
+                    to="/account"
+                    className="mt-4 inline-block rounded-full bg-[#11231e] px-6 py-2.5 text-xs font-semibold text-[#FDECE2] transition hover:bg-[#2A3F38]"
+                  >
+                    Login to Write a Review
+                  </Link>
                 </div>
-              ))}
+              )}
             </div>
-          ) : (
-            <p className="mt-3 text-sm text-[#5C6B66]">
-              Handmade to order with love — be the first to review this piece!
-            </p>
-          )}
+
+            {/* Reviews List */}
+            <div className="lg:col-span-7">
+              {product.reviews?.length > 0 ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {product.reviews.map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="rounded-2xl border border-[#E8CFC0] bg-[#FFF8F3] p-5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-[#11231e]">
+                          {rev.author}
+                        </span>
+                        <span className="text-xs text-[#5C6B66]">{rev.date}</span>
+                      </div>
+                      <div className="mt-1 flex gap-1 text-[#D99B82]">
+                        {Array.from({ length: rev.rating }).map((_, idx) => (
+                          <Star
+                            key={idx}
+                            size={13}
+                            className="fill-[#D99B82]"
+                          />
+                        ))}
+                      </div>
+                      <p className="mt-2.5 text-sm text-[#5C6B66]">
+                        {rev.comment}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-[#E8CFC0] bg-[#FFF8F3] p-8 text-center">
+                  <p className="text-sm text-[#5C6B66]">
+                    Handmade to order with love — be the first to review this
+                    piece!
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Related Products */}

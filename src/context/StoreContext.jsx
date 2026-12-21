@@ -166,6 +166,34 @@ export const StoreProvider = ({ children }) => {
     showToast("Product removed from Shop");
   };
 
+  const addProductReview = (productId, { rating, comment }) => {
+    if (!user) return;
+    const newReview = {
+      id: `rev-${Date.now()}`,
+      author: user.name,
+      rating,
+      comment: comment.trim(),
+      date: "Just now",
+    };
+
+    setProducts((prev) =>
+      prev.map((p) => {
+        if (p.id !== productId) return p;
+        const updatedReviews = [newReview, ...(p.reviews || [])];
+        const nextCount = (p.reviewsCount || 0) + 1;
+        const prevTotal = (p.rating || 5) * (p.reviewsCount || 0);
+        const nextAvg = Number(((prevTotal + rating) / nextCount).toFixed(1));
+        return {
+          ...p,
+          reviews: updatedReviews,
+          reviewsCount: nextCount,
+          rating: nextAvg,
+        };
+      })
+    );
+    showToast("Thank you for your review!");
+  };
+
   const addTutorial = (newTutorial) => {
     setTutorials((prev) => [newTutorial, ...prev]);
     showToast(`"${newTutorial.title}" added to Learn!`);
@@ -334,6 +362,7 @@ export const StoreProvider = ({ children }) => {
         setIsCartDrawerOpen,
         addProduct,
         deleteProduct,
+        addProductReview,
         addTutorial,
         deleteTutorial,
         addToCart,
