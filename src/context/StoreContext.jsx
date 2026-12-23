@@ -296,7 +296,7 @@ export const StoreProvider = ({ children }) => {
     });
   };
 
-  const placeOrder = (shippingDetails) => {
+  const placeOrder = (shippingDetails, paymentInfo = {}) => {
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const shipping = subtotal >= 999 || subtotal === 0 ? 0 : 79;
     const newOrder = {
@@ -311,6 +311,9 @@ export const StoreProvider = ({ children }) => {
       shipping,
       total: subtotal + shipping,
       shippingDetails,
+      paymentMethod: paymentInfo.method || "Cash on Delivery",
+      paymentStatus: paymentInfo.status || "Pay on Delivery",
+      paymentRef: paymentInfo.ref || "",
       status: "Confirmed",
     };
     setOrders((prev) => [newOrder, ...prev]);

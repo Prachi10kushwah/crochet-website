@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Bookmark,
+  CheckCircle2,
+  Download,
   Heart,
   LogOut,
   Package,
@@ -9,6 +11,9 @@ import {
 } from "lucide-react";
 import { useStore } from "../context/StoreContext";
 import ProductCard from "../components/ProductCard";
+import { downloadOrderInvoice } from "../utils/invoice";
+
+const ORDER_STEPS = ["Confirmed", "Crafting", "Shipped", "Delivered"];
 
 const AccountPage = () => {
   const {
@@ -259,34 +264,92 @@ const AccountPage = () => {
                   </Link>
                 </div>
               ) : (
-                orders.map((order) => (
-                  <div
-                    key={order.id}
-                    className="rounded-3xl border border-[#E8CFC0] bg-[#FFF8F3] p-6"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8CFC0] pb-3">
-                      <div>
-                        <p className="font-semibold text-[#11231e]">
-                          {order.id}
-                        </p>
-                        <p className="text-xs text-[#5C6B66]">
-                          Placed on {order.date}
-                        </p>
+                orders.map((order) => {
+                  const activeStepIdx = Math.max(
+                    0,
+                    ORDER_STEPS.indexOf(order.status || "Confirmed")
+                  );
+                  return (
+                    <div
+                      key={order.id}
+                      className="rounded-3xl border border-[#E8CFC0] bg-[#FFF8F3] p-6"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8CFC0] pb-4">
+                        <div>
+                          <p className="font-semibold text-[#11231e]">
+                            {order.id}
+                          </p>
+                          <p className="text-xs text-[#5C6B66]">
+                            Placed on {order.date} •{" "}
+                            {order.paymentMethod || "Cash on Delivery"} (
+                            {order.paymentStatus || "Confirmed"})
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="rounded-full bg-[#11231e] px-3.5 py-1 text-xs font-medium text-[#FDECE2]">
+                            {order.status} • ₹{order.total}
+                          </span>
+                          <button
+                            onClick={() => downloadOrderInvoice(order)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#11231e] bg-white px-3.5 py-1 text-xs font-semibold text-[#11231e] transition hover:bg-[#11231e] hover:text-[#FDECE2]"
+                          >
+                            <Download size={13} />
+                            Receipt
+                          </button>
+                        </div>
                       </div>
-                      <span className="rounded-full bg-[#11231e] px-3 py-1 text-xs font-medium text-[#FDECE2]">
-                        {order.status} • ₹{order.total}
-                      </span>
+
+                      {/* Order Tracking Timeline */}
+                      <div className="mt-5">
+                        <div className="grid grid-cols-4 gap-2">
+                          {ORDER_STEPS.map((step, idx) => {
+                            const reached = idx <= activeStepIdx;
+                            return (
+                              <div key={step} className="flex flex-col">
+                                <div className="flex items-center gap-1.5">
+                                  <CheckCircle2
+                                    size={15}
+                                    className={
+                                      reached
+                                        ? "shrink-0 text-[#11231e]"
+                                        : "shrink-0 text-[#E8CFC0]"
+                                    }
+                                  />
+                                  <span
+                                    className={`text-xs font-semibold ${
+                                      reached
+                                        ? "text-[#11231e]"
+                                        : "text-[#5C6B66]/60"
+                                    }`}
+                                  >
+                                    {step}
+                                  </span>
+                                </div>
+                                <div
+                                  className={`mt-2 h-1.5 w-full rounded-full ${
+                                    reached ? "bg-[#11231e]" : "bg-[#E8CFC0]/60"
+                                  }`}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="mt-5 space-y-1 border-t border-[#E8CFC0] pt-3 text-sm text-[#5C6B66]">
+                        {order.items.map((it) => (
+                          <p key={it.cartKey}>
+                            {it.qty}x{" "}
+                            <strong className="text-[#11231e]">{it.name}</strong>{" "}
+                            ({it.selectedColor}) — ₹{it.price * it.qty}
+                            {it.customNote ? ` • Note: "${it.customNote}"` : ""}
+                          </p>
+                        ))}
+                      </div>
                     </div>
-                    <div className="mt-3 space-y-1 text-sm text-[#5C6B66]">
-                      {order.items.map((it) => (
-                        <p key={it.cartKey}>
-                          {it.qty}x {it.name} ({it.selectedColor}) — ₹
-                          {it.price * it.qty}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
