@@ -33,7 +33,12 @@ const AccountPage = () => {
     searchParams.get("tab") || "profile"
   );
   const [authMode, setAuthMode] = useState("login"); // login | signup
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
   const [authError, setAuthError] = useState("");
 
   useEffect(() => {
@@ -51,17 +56,30 @@ const AccountPage = () => {
     setAuthError("");
 
     if (authMode === "signup") {
-      if (!form.name.trim() || !form.email.trim() || !form.password) {
-        setAuthError("Please fill in your name, email, and password.");
+      if (
+        !form.name.trim() ||
+        !form.email.trim() ||
+        !form.password ||
+        !form.confirmPassword
+      ) {
+        setAuthError(
+          "Please fill in your name, email, password, and confirm password."
+        );
+        return;
+      }
+      if (form.password !== form.confirmPassword) {
+        setAuthError(
+          "Passwords do not match. Please re-enter the same password."
+        );
         return;
       }
       const res = signupUser(form);
       if (!res.ok) setAuthError(res.error);
-      else setForm({ name: "", email: "", password: "" });
+      else setForm({ name: "", email: "", password: "", confirmPassword: "" });
     } else {
       const res = loginUser(form);
       if (!res.ok) setAuthError(res.error);
-      else setForm({ name: "", email: "", password: "" });
+      else setForm({ name: "", email: "", password: "", confirmPassword: "" });
     }
   };
 
@@ -155,6 +173,24 @@ const AccountPage = () => {
                 className="w-full rounded-xl border border-[#E8CFC0] bg-white px-4 py-2.5 text-sm focus:border-[#11231e] focus:outline-none"
               />
             </div>
+
+            {authMode === "signup" && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#11231e]">
+                  Re-enter Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={form.confirmPassword}
+                  onChange={(e) =>
+                    setForm({ ...form, confirmPassword: e.target.value })
+                  }
+                  placeholder="Re-enter your password"
+                  className="w-full rounded-xl border border-[#E8CFC0] bg-white px-4 py-2.5 text-sm focus:border-[#11231e] focus:outline-none"
+                />
+              </div>
+            )}
 
             <button
               type="submit"
