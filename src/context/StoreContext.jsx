@@ -32,9 +32,26 @@ export const StoreProvider = ({ children }) => {
     readLS("yb_inquiries_v1", [])
   );
   const [user, setUser] = useState(() => readLS("yb_user_v2", null));
-  const [registeredUsers, setRegisteredUsers] = useState(() =>
-    readLS("yb_registered_users_v1", [])
-  );
+  const [registeredUsers, setRegisteredUsers] = useState(() => {
+    const savedList = readLS("yb_registered_users_v1", []);
+    const activeUser = readLS("yb_user_v2", null);
+    if (
+      activeUser?.email &&
+      !savedList.some(
+        (u) => u.email.toLowerCase() === activeUser.email.toLowerCase()
+      )
+    ) {
+      return [
+        {
+          name: activeUser.name || activeUser.email.split("@")[0],
+          email: activeUser.email.toLowerCase(),
+          joined: activeUser.joined || "2026",
+        },
+        ...savedList,
+      ];
+    }
+    return savedList;
+  });
   const [isAdmin, setIsAdmin] = useState(() =>
     readLS("yb_admin_auth_v1", false)
   );
@@ -400,6 +417,11 @@ export const StoreProvider = ({ children }) => {
         orders,
         customRequests,
         inquiries,
+        registeredUsers: registeredUsers.map(({ name, email, joined }) => ({
+          name,
+          email,
+          joined,
+        })),
         user,
         setUser,
         signupUser,

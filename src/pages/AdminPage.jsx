@@ -15,6 +15,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Users,
   X,
 } from "lucide-react";
 import { CATEGORIES } from "../data/crochetData";
@@ -244,6 +245,7 @@ const AdminPage = () => {
     savedTutorials,
     addTutorial,
     deleteTutorial,
+    registeredUsers,
   } = useStore();
 
   const [adminId, setAdminId] = useState("");
@@ -615,7 +617,7 @@ const AdminPage = () => {
         </div>
 
         {/* Stats */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="rounded-2xl border border-[#E8CFC0] bg-[#FFF8F3] p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#6F4E37]">
               Total Products
@@ -638,6 +640,14 @@ const AdminPage = () => {
             </p>
             <p className="mt-2 font-serif text-4xl font-bold text-[#11231e]">
               ₹{totalRevenue}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#E8CFC0] bg-[#FFF8F3] p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#6F4E37]">
+              Signed Up Users
+            </p>
+            <p className="mt-2 font-serif text-4xl font-bold text-[#11231e]">
+              {registeredUsers.length}
             </p>
           </div>
           <div className="rounded-2xl border border-[#E8CFC0] bg-[#FFF8F3] p-5">
@@ -702,6 +712,16 @@ const AdminPage = () => {
             }`}
           >
             <BarChart3 size={15} /> Analytics
+          </button>
+          <button
+            onClick={() => setActiveTab("users")}
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition ${
+              activeTab === "users"
+                ? "bg-[#11231e] text-[#FDECE2]"
+                : "border border-[#E8CFC0] bg-[#FFF8F3] text-[#11231e]"
+            }`}
+          >
+            <Users size={15} /> Users ({registeredUsers.length})
           </button>
         </div>
 
@@ -1522,6 +1542,49 @@ const AdminPage = () => {
                 })}
               </div>
             </div>
+          </div>
+        )}
+        {/* Tab 6: Signed Up Users */}
+        {activeTab === "users" && (
+          <div className="mt-8 rounded-3xl border border-[#E8CFC0] bg-[#FFF8F3] p-6">
+            <h2 className="font-serif text-2xl font-bold text-[#11231e]">
+              Signed Up Users ({registeredUsers.length})
+            </h2>
+            <p className="mt-0.5 text-xs text-[#5C6B66]">
+              Customers who have registered an account on YarnBloom
+            </p>
+
+            {registeredUsers.length === 0 ? (
+              <div className="mt-6 rounded-2xl border border-dashed border-[#E8CFC0] bg-white p-10 text-center">
+                <p className="font-serif text-xl font-semibold text-[#11231e]">
+                  No signed up users yet
+                </p>
+                <p className="mt-1 text-xs text-[#5C6B66]">
+                  Users who register on the Account page will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {registeredUsers.map((u, idx) => (
+                  <div
+                    key={`${u.email}-${idx}`}
+                    className="flex items-center justify-between rounded-2xl border border-[#E8CFC0] bg-white p-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-serif text-xl font-semibold text-[#11231e]">
+                        {u.name}
+                      </p>
+                      <p className="truncate text-xs text-[#5C6B66]">
+                        {u.email}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#FDECE2] px-3 py-1 text-[11px] font-semibold text-[#6F4E37]">
+                      Joined {u.joined || "2026"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
