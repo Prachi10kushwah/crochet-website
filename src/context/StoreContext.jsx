@@ -139,6 +139,7 @@ export const StoreProvider = ({ children }) => {
       }),
     };
     setRegisteredUsers((prev) => [...prev, newUser]);
+    setIsAdmin(false);
     setUser({ name: newUser.name, email: newUser.email, joined: newUser.joined });
     showToast(`Account created! Welcome, ${newUser.name}!`);
     return { ok: true };
@@ -161,6 +162,7 @@ export const StoreProvider = ({ children }) => {
         error: "Incorrect password. Please try again.",
       };
     }
+    setIsAdmin(false);
     setUser({ name: matched.name, email: matched.email, joined: matched.joined });
     showToast(`Welcome back, ${matched.name}!`);
     return { ok: true };
@@ -168,6 +170,7 @@ export const StoreProvider = ({ children }) => {
 
   const loginAdmin = (adminId, password) => {
     if (adminId.trim() === "Prachi Kushwah" && password === "Prakash@19") {
+      setUser(null);
       setIsAdmin(true);
       showToast("Welcome back, Admin Prachi Kushwah!");
       return true;
