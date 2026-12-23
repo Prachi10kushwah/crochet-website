@@ -28,6 +28,9 @@ export const StoreProvider = ({ children }) => {
   const [customRequests, setCustomRequests] = useState(() =>
     readLS("yb_custom_requests_v1", [])
   );
+  const [inquiries, setInquiries] = useState(() =>
+    readLS("yb_inquiries_v1", [])
+  );
   const [user, setUser] = useState(() => readLS("yb_user_v2", null));
   const [registeredUsers, setRegisteredUsers] = useState(() =>
     readLS("yb_registered_users_v1", [])
@@ -71,6 +74,10 @@ export const StoreProvider = ({ children }) => {
       JSON.stringify(customRequests)
     );
   }, [customRequests]);
+
+  useEffect(() => {
+    localStorage.setItem("yb_inquiries_v1", JSON.stringify(inquiries));
+  }, [inquiries]);
 
   useEffect(() => {
     localStorage.setItem("yb_user_v2", JSON.stringify(user));
@@ -164,6 +171,13 @@ export const StoreProvider = ({ children }) => {
   const deleteProduct = (id) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
     showToast("Product removed from Shop");
+  };
+
+  const updateProduct = (id, updates) => {
+    setProducts((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
+    );
+    showToast("Product updated successfully!");
   };
 
   const addProductReview = (productId, { rating, comment }) => {
@@ -338,6 +352,37 @@ export const StoreProvider = ({ children }) => {
     showToast(toastMsg || `Updated request ${reqId}`);
   };
 
+  const submitInquiry = ({ name, email, subject, message }) => {
+    const newInq = {
+      id: `INQ-${Math.floor(10000 + Math.random() * 90000)}`,
+      date: new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      name: name.trim(),
+      email: email.trim(),
+      subject: subject.trim(),
+      message: message.trim(),
+      status: "New",
+      adminReply: "",
+    };
+    setInquiries((prev) => [newInq, ...prev]);
+    showToast("Message sent! We'll reply soon.");
+    return newInq;
+  };
+
+  const replyToInquiry = (id, adminReply) => {
+    setInquiries((prev) =>
+      prev.map((inq) =>
+        inq.id === id
+          ? { ...inq, adminReply: adminReply.trim(), status: "Replied" }
+          : inq
+      )
+    );
+    showToast(`Reply saved for ${id}`);
+  };
+
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
@@ -351,6 +396,7 @@ export const StoreProvider = ({ children }) => {
         savedTutorials,
         orders,
         customRequests,
+        inquiries,
         user,
         setUser,
         signupUser,
@@ -361,6 +407,7 @@ export const StoreProvider = ({ children }) => {
         isCartDrawerOpen,
         setIsCartDrawerOpen,
         addProduct,
+        updateProduct,
         deleteProduct,
         addProductReview,
         addTutorial,
@@ -375,6 +422,8 @@ export const StoreProvider = ({ children }) => {
         updateOrderStatus,
         submitCustomRequest,
         updateCustomRequest,
+        submitInquiry,
+        replyToInquiry,
         showToast,
         toast,
       }}
